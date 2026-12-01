@@ -3,7 +3,6 @@ import { AnimatePresence, motion } from 'motion/react';
 import { FolderOpen, MessageCircle, X } from 'lucide-react';
 import {
   Currency,
-  DRIVE_FOLDERS,
   DriveFolder,
   FolderLineItem,
   formatMoney,
@@ -14,6 +13,7 @@ import {
 interface GlassFoldersSectionProps {
   lang: Language;
   currency: Currency;
+  folders: DriveFolder[];
   onBookItem: (item: FolderLineItem) => void;
 }
 
@@ -80,13 +80,14 @@ const FOLDER_STYLES: Record<
 export function GlassFoldersSection({
   lang,
   currency,
+  folders,
   onBookItem,
 }: GlassFoldersSectionProps) {
   const copy = UI_COPY[lang].sections;
-  const [openFolderId, setOpenFolderId] = useState<string>(DRIVE_FOLDERS[0].id);
+  const [openFolderId, setOpenFolderId] = useState<string>(folders[0]?.id ?? 'villa-rates');
 
   const activeFolder =
-    DRIVE_FOLDERS.find((f) => f.id === openFolderId) ?? null;
+    folders.find((f) => f.id === openFolderId) ?? null;
 
   return (
     <section
@@ -108,7 +109,7 @@ export function GlassFoldersSection({
 
       {/* 6 Layered Frosted-Glass Folder Grid (inspired by attachment) */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-7">
-        {DRIVE_FOLDERS.map((folder, index) => {
+        {folders.map((folder, index) => {
           const style = FOLDER_STYLES[folder.theme];
           const isOpen = openFolderId === folder.id;
 

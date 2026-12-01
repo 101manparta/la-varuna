@@ -5,12 +5,14 @@ import {
   HOT_SPRING_SLOTS,
   HotSpringSlot,
   Language,
+  SiteCmsConfig,
   UI_COPY,
 } from '../data/resortData';
 
 interface HotSpringDiningSectionProps {
   lang: Language;
   currency: Currency;
+  cms: SiteCmsConfig;
   selectedSlotId: string;
   onSelectSlot: (slotId: string) => void;
   onBookThermal: (slot: HotSpringSlot) => void;
@@ -109,6 +111,7 @@ const DINING_MENU: Record<
 export function HotSpringDiningSection({
   lang,
   currency,
+  cms,
   selectedSlotId,
   onSelectSlot,
   onBookThermal,
@@ -121,7 +124,9 @@ export function HotSpringDiningSection({
     HOT_SPRING_SLOTS.find((s) => s.id === selectedSlotId) ?? HOT_SPRING_SLOTS[0];
 
   const dayPassLabel =
-    currency === 'USD' ? '$15 / visitor' : 'IDR 225.000 / tamu';
+    currency === 'USD'
+      ? `$${cms.dayPassUsd} / visitor`
+      : `IDR ${cms.dayPassIdr.toLocaleString('id-ID')} / tamu`;
 
   return (
     <section
@@ -140,7 +145,7 @@ export function HotSpringDiningSection({
             </div>
           ) : (
             <img
-              src="/src/assets/images/hot_spring_sanctuary_1796045393500.jpg"
+              src={cms.hotSpringImageUrl}
               alt="La Varuna Kintamani natural volcanic basalt hot spring pool"
               referrerPolicy="no-referrer"
               onError={() => setImgErrors((p) => ({ ...p, hotspring: true }))}
@@ -303,7 +308,7 @@ export function HotSpringDiningSection({
             </div>
           ) : (
             <img
-              src="/src/assets/images/kintamani_dining_lounge_1796045394377.jpg"
+              src={cms.diningImageUrl}
               alt="Kintamani glass terrace dining with single-origin pour-over coffee overlooking Mount Batur"
               referrerPolicy="no-referrer"
               onError={() => setImgErrors((p) => ({ ...p, dining: true }))}

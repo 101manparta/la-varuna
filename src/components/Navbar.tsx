@@ -4,17 +4,18 @@ import { Language, RESORT_CONTACT, UI_COPY } from '../data/resortData';
 
 interface NavbarProps {
   lang: Language;
+  logoUrl?: string;
   onReserveClick: () => void;
 }
 
-export function Navbar({ lang, onReserveClick }: NavbarProps) {
+export function Navbar({ lang, logoUrl, onReserveClick }: NavbarProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const copy = UI_COPY[lang].nav;
 
   const links = [
     { href: '#villas', label: copy.villas },
     { href: '#folders', label: copy.folders },
-    { href: '#hotspring', label: copy.hotspring },
+    { href: '#tiktok-reviews', label: copy.tiktok },
     { href: '#booking', label: copy.booking },
     { href: '#location', label: copy.location },
   ];
@@ -28,7 +29,7 @@ export function Navbar({ lang, onReserveClick }: NavbarProps) {
           className="flex items-center gap-3 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 rounded-full pr-1"
         >
           <img
-            src="/assets/lavaruna-logo-round.png"
+            src={logoUrl || '/assets/lavaruna-logo-round.png'}
             alt="La Varuna Kintamani"
             className="h-9 w-9 rounded-full object-cover ring-1 ring-white/45 shadow-sm shrink-0 bg-white"
           />

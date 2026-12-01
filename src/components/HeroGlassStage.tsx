@@ -4,8 +4,10 @@ import {
   HeroTab,
   HOT_SPRING_SLOTS,
   Language,
-  PACKAGES,
+  PackageItem,
+  SiteCmsConfig,
   UI_COPY,
+  VillaItem,
 } from '../data/resortData';
 import { Navbar } from './Navbar';
 
@@ -24,6 +26,9 @@ interface HeroGlassStageProps {
   lang: Language;
   onLangChange: (lang: Language) => void;
   currency: Currency;
+  cms: SiteCmsConfig;
+  villas: VillaItem[];
+  packages: PackageItem[];
   criteria: SearchCriteria;
   onCriteriaChange: (next: SearchCriteria) => void;
   onExecuteSearch: () => void;
@@ -34,12 +39,21 @@ export function HeroGlassStage({
   lang,
   onLangChange,
   currency,
+  cms,
+  villas,
+  packages,
   criteria,
   onCriteriaChange,
   onExecuteSearch,
   onReserveClick,
 }: HeroGlassStageProps) {
   const copy = UI_COPY[lang].hero;
+  const heroHeadline = lang === 'en' ? cms.heroHeadlineEn : cms.heroHeadlineId;
+  const heroSubheadline = lang === 'en' ? cms.heroSubheadlineEn : cms.heroSubheadlineId;
+  const minVillaIdr = villas.length ? Math.min(...villas.map((v) => v.priceIdr)) : 900000;
+  const maxVillaIdr = villas.length ? Math.max(...villas.map((v) => v.weekendPriceIdr)) : 2150000;
+  const minVillaUsd = villas.length ? Math.min(...villas.map((v) => v.priceUsd)) : 58;
+  const maxVillaUsd = villas.length ? Math.max(...villas.map((v) => v.weekendPriceUsd)) : 138;
 
   const tabs: { id: HeroTab; label: string }[] = [
     { id: 'villas', label: copy.tabs.villas },
@@ -63,7 +77,7 @@ export function HeroGlassStage({
         className="pointer-events-none absolute inset-0 -z-10 overflow-hidden"
       >
         <img
-          src="/assets/aistudio/IMG_4163_634cae7d.webp"
+          src={cms.heroImageUrl}
           alt=""
           referrerPolicy="no-referrer"
           className="w-full h-full object-cover object-[center_60%] scale-110 blur-3xl opacity-35 saturate-125"
@@ -76,7 +90,7 @@ export function HeroGlassStage({
         {/* Hero Background Photo */}
         <div className="absolute inset-0">
           <img
-            src="/assets/aistudio/IMG_4163_634cae7d.webp"
+            src={cms.heroImageUrl}
             alt="La Varuna Kintamani glass villa and private sunken hot spring plunge tub at twilight"
             referrerPolicy="no-referrer"
             className="w-full h-full object-cover object-[center_60%]"
@@ -92,7 +106,7 @@ export function HeroGlassStage({
         </div>
 
         {/* Integrated Frosted Glass Top Bar */}
-        <Navbar lang={lang} onReserveClick={onReserveClick} />
+        <Navbar lang={lang} logoUrl={cms.logoUrl} onReserveClick={onReserveClick} />
 
         {/* Hero Foreground Content */}
         <div className="relative z-10 px-5 pt-14 pb-10 sm:px-10 sm:pt-20 sm:pb-12 lg:px-14 lg:pt-24 lg:pb-14 min-h-[560px] lg:min-h-[630px] flex flex-col justify-between gap-10">
@@ -100,7 +114,7 @@ export function HeroGlassStage({
           <div className="max-w-2xl">
             <div className="flex items-center gap-3 mb-5">
               <img
-                src="/assets/lavaruna-logo-round.png"
+                src={cms.logoUrl}
                 alt="La Varuna Kintamani Emblem"
                 className="h-12 w-12 rounded-full object-cover bg-white ring-2 ring-white/50 shadow-md shrink-0"
               />
@@ -110,11 +124,11 @@ export function HeroGlassStage({
             </div>
 
             <h1 className="font-display font-semibold text-white tracking-tight leading-[1.08] text-[clamp(2.25rem,4.3vw,3.85rem)] [text-wrap:balance] drop-shadow-sm">
-              {copy.headline}
+              {heroHeadline}
             </h1>
 
             <p className="mt-4 max-w-xl text-sm sm:text-base text-white/85 leading-relaxed font-normal">
-              {copy.subheadline}
+              {heroSubheadline}
             </p>
           </div>
 
@@ -233,7 +247,9 @@ export function HeroGlassStage({
                             className="w-full h-11 pl-3.5 pr-9 rounded-xl bg-[#F2F4F7] border border-slate-200/80 text-sm font-medium text-slate-700 tabular-nums appearance-none focus:outline-none focus:ring-2 focus:ring-[#165DFC]/35 focus:border-[#165DFC] cursor-pointer"
                           >
                             <option value="all">
-                              {currency === 'USD' ? '$58 – $138 / night' : 'IDR 900k – 2.15M'}
+                              {currency === 'USD'
+                                ? `$${minVillaUsd} – $${maxVillaUsd} / night`
+                                : `IDR ${Math.round(minVillaIdr / 1000)}k – ${(maxVillaIdr / 1000000).toFixed(2).replace(/\.?0+$/, '')}M`}
                             </option>
                             <option value="under-1500">
                               {currency === 'USD' ? 'Under $100 / night' : '≤ IDR 1.50M / malam'}
@@ -322,7 +338,9 @@ export function HeroGlassStage({
                             className="w-full h-11 pl-3.5 pr-9 rounded-xl bg-[#F2F4F7] border border-slate-200/80 text-sm font-medium text-slate-700 appearance-none focus:outline-none focus:ring-2 focus:ring-[#165DFC]/35 focus:border-[#165DFC] cursor-pointer"
                           >
                             <option value="daypass">
-                              {currency === 'USD' ? 'Day Pass ($15)' : 'Day Pass (IDR 225k)'}
+                              {currency === 'USD'
+                                ? `Day Pass ($${cms.dayPassUsd})`
+                                : `Day Pass (IDR ${Math.round(cms.dayPassIdr / 1000)}k)`}
                             </option>
                             <option value="inhouse">
                               {lang === 'en' ? 'Villa Guest (Included)' : 'Tamu Vila (Gratis)'}
@@ -358,7 +376,7 @@ export function HeroGlassStage({
                             }
                             className="w-full h-11 pl-3.5 pr-9 rounded-xl bg-[#F2F4F7] border border-slate-200/80 text-sm font-medium text-slate-700 appearance-none focus:outline-none focus:ring-2 focus:ring-[#165DFC]/35 focus:border-[#165DFC] cursor-pointer"
                           >
-                            {PACKAGES.map((pkg) => (
+                            {packages.map((pkg) => (
                               <option key={pkg.id} value={pkg.id}>
                                 {pkg.name[lang]}
                               </option>
@@ -398,7 +416,8 @@ export function HeroGlassStage({
                         <div className="h-11 px-3.5 rounded-xl bg-[#F2F4F7] border border-slate-200/80 text-sm font-semibold text-slate-800 tabular-nums flex items-center">
                           {(() => {
                             const selected =
-                              PACKAGES.find((p) => p.id === criteria.packageId) ?? PACKAGES[0];
+                              packages.find((p) => p.id === criteria.packageId) ?? packages[0];
+                            if (!selected) return '-';
                             return currency === 'USD'
                               ? `$${selected.priceUsd}`
                               : `IDR ${selected.priceIdr.toLocaleString('id-ID')}`;

@@ -5,16 +5,16 @@ import {
   Currency,
   formatMoney,
   Language,
-  PACKAGES,
   PackageItem,
   UI_COPY,
-  VILLAS,
   VillaItem,
 } from '../data/resortData';
 
 interface VillasSectionProps {
   lang: Language;
   currency: Currency;
+  villas: VillaItem[];
+  packages: PackageItem[];
   onCurrencyChange: (currency: Currency) => void;
   activeCategory: 'all' | 'suite' | 'cabin' | 'pavilion';
   onCategoryChange: (category: 'all' | 'suite' | 'cabin' | 'pavilion') => void;
@@ -27,6 +27,8 @@ interface VillasSectionProps {
 export function VillasSection({
   lang,
   currency,
+  villas,
+  packages,
   onCurrencyChange,
   activeCategory,
   onCategoryChange,
@@ -38,7 +40,7 @@ export function VillasSection({
   const copy = UI_COPY[lang].sections;
   const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
 
-  const filteredVillas = VILLAS.filter((villa) => {
+  const filteredVillas = villas.filter((villa) => {
     const categoryMatch = activeCategory === 'all' || villa.category === activeCategory;
     const budgetMatch =
       budgetCeiling === 'all' ||
@@ -249,7 +251,7 @@ export function VillasSection({
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-          {PACKAGES.map((pkg) => (
+          {packages.map((pkg) => (
             <motion.div
               key={pkg.id}
               whileHover={{ y: -3 }}

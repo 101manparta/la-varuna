@@ -13,15 +13,33 @@ import {
   GUEST_REVIEWS,
   Language,
   RESORT_CONTACT,
+  SiteCmsConfig,
   UI_COPY,
-  VILLAS,
+  VillaItem,
 } from '../data/resortData';
+
+export interface RecordBookingPayload {
+  guestName: string;
+  guestPhone: string;
+  itemType: string;
+  itemName: string;
+  rateTier: string;
+  checkInDate: string;
+  nights: number;
+  guests: number;
+  addonsSummary: string;
+  totalIdr: number;
+  notes: string;
+}
 
 interface ConciergeLocationSectionProps {
   lang: Language;
   currency: Currency;
+  villas: VillaItem[];
+  cms: SiteCmsConfig;
   selectedVillaId: string;
   onSelectVillaId: (id: string) => void;
+  onRecordBooking: (payload: RecordBookingPayload) => void;
 }
 
 const ADDONS = [
@@ -48,8 +66,11 @@ const ADDONS = [
 export function ConciergeLocationSection({
   lang,
   currency,
+  villas,
+  cms,
   selectedVillaId,
   onSelectVillaId,
+  onRecordBooking,
 }: ConciergeLocationSectionProps) {
   const copy = UI_COPY[lang].sections;
 
@@ -64,7 +85,8 @@ export function ConciergeLocationSection({
   const [selectedAddons, setSelectedAddons] = useState<string[]>([]);
   const [specialNote, setSpecialNote] = useState('');
 
-  const activeVilla = VILLAS.find((v) => v.id === selectedVillaId) ?? VILLAS[0];
+  const activeVilla = villas.find((v) => v.id === selectedVillaId) ?? villas[0];
+  if (!activeVilla) return null;
 
   const nightlyIdr =
     rateTier === 'weekend' ? activeVilla.weekendPriceIdr : activeVilla.priceIdr;
@@ -92,7 +114,7 @@ export function ConciergeLocationSection({
       ? `Hello La Varuna Kintamani,\nI would like to book:\n• Villa: ${activeVilla.name.en} (${rateTier === 'weekend' ? 'Weekend' : 'Weekday'})\n• Check-in: ${checkInDate} (${nights} night${nights > 1 ? 's' : ''}, ${guests} guest${guests > 1 ? 's' : ''})\n• Add-ons: ${addonNames || 'None'}\n• Estimated Total: ${formatMoney(grandTotalIdr, grandTotalUsd, currency)}\n• Guest: ${guestName || '-'} (${guestPhone || '-'})\n${specialNote ? `• Note: ${specialNote}` : ''}`
       : `Halo La Varuna Kintamani,\nSaya ingin reservasi langsung:\n• Tipe Vila: ${activeVilla.name.id} (${rateTier === 'weekend' ? 'Weekend' : 'Weekday'})\n• Check-in: ${checkInDate} (${nights} malam, ${guests} tamu)\n• Tambahan: ${addonNames || 'Tidak ada'}\n• Estimasi Total: ${formatMoney(grandTotalIdr, grandTotalUsd, currency)}\n• Nama Tamu: ${guestName || '-'} (${guestPhone || '-'})\n${specialNote ? `• Catatan: ${specialNote}` : ''}`;
 
-  const whatsappHref = `https://wa.me/${RESORT_CONTACT.whatsappNumber}?text=${encodeURIComponent(
+  const whatsappHref = `https://wa.me/${cms.whatsappNumber}?text=${encodeURIComponent(
     waMessagePlain
   )}`;
 
@@ -173,7 +195,7 @@ export function ConciergeLocationSection({
                       onChange={(e) => onSelectVillaId(e.target.value)}
                       className="w-full h-11 px-3.5 rounded-xl bg-[#F4F5F7] border border-slate-200 text-sm font-medium text-slate-900 cursor-pointer"
                     >
-                      {VILLAS.map((v) => (
+                      {villas.map((v) => (
                         <option key={v.id} value={v.id}>
                           {v.name[lang]}
                         </option>
@@ -353,11 +375,11 @@ export function ConciergeLocationSection({
                       {lang === 'en' ? 'Direct WhatsApp Desk' : 'Admin Reservasi WhatsApp'}
                     </span>
                     <span className="font-display text-base font-semibold text-white tabular-nums">
-                      {RESORT_CONTACT.whatsappDisplay}
+                      {cms.whatsappDisplay}
                     </span>
                   </div>
                   <img
-                    src="/assets/lavaruna-logo-round.png"
+                    src={cms.logoUrl}
                     alt="La Varuna"
                     className="h-10 w-10 rounded-full object-cover bg-white ring-1 ring-white/40 shrink-0"
                   />
@@ -417,6 +439,21 @@ export function ConciergeLocationSection({
                     href={whatsappHref}
                     target="_blank"
                     rel="noopener noreferrer"
+                    onClick={() =>
+                      onRecordBooking({
+                        guestName: guestName.trim() || 'Website Guest',
+                        guestPhone: guestPhone.trim() || '-',
+                        itemType: 'villa',
+                        itemName: activeVilla.name[lang],
+                        rateTier,
+                        checkInDate,
+                        nights,
+                        guests,
+                        addonsSummary: addonNames,
+                        totalIdr: grandTotalIdr,
+                        notes: specialNote,
+                      })
+                    }
                     className="w-full h-12 px-5 rounded-xl bg-[#165DFC] hover:bg-[#1249D6] text-white text-sm font-semibold shadow-[0_10px_28px_rgba(22,93,252,0.4)] flex items-center justify-center gap-2 transition-colors"
                   >
                     <MessageCircle className="h-4 w-4" />
@@ -455,7 +492,7 @@ export function ConciergeLocationSection({
 
               {/* Instagram Link */}
               <a
-                href={RESORT_CONTACT.instagramUrl}
+                href={cms.instagramUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="glass-card-dark rounded-2xl p-4 flex items-center justify-between gap-4 hover:bg-white/15 transition-colors"
@@ -466,7 +503,7 @@ export function ConciergeLocationSection({
                   </div>
                   <div>
                     <div className="text-sm font-semibold text-white">
-                      Instagram {RESORT_CONTACT.instagramHandle}
+                      Instagram {cms.instagramHandle}
                     </div>
                     <div className="text-xs text-white/65">
                       {lang === 'en'

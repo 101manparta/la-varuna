@@ -8,10 +8,10 @@ import {
   HotSpringSlot,
   Language,
   PackageItem,
-  RESORT_CONTACT,
-  VILLAS,
+  SiteCmsConfig,
   VillaItem,
 } from '../data/resortData';
+import type { RecordBookingPayload } from './ConciergeLocationSection';
 
 export type BookingSelection =
   | { type: 'villa'; item: VillaItem }
@@ -24,7 +24,10 @@ interface BookingModalProps {
   onClose: () => void;
   lang: Language;
   currency: Currency;
+  villas: VillaItem[];
+  cms: SiteCmsConfig;
   selection: BookingSelection;
+  onRecordBooking: (payload: RecordBookingPayload) => void;
 }
 
 export function BookingModal({
@@ -32,10 +35,13 @@ export function BookingModal({
   onClose,
   lang,
   currency,
+  villas,
+  cms,
   selection,
+  onRecordBooking,
 }: BookingModalProps) {
   const [selectedVillaId, setSelectedVillaId] = useState(
-    selection.type === 'villa' ? selection.item.id : VILLAS[0].id
+    selection.type === 'villa' ? selection.item.id : (villas[0]?.id ?? '')
   );
   const [rateTier, setRateTier] = useState<'weekday' | 'weekend'>('weekday');
   const [nights, setNights] = useState(1);
@@ -48,8 +54,10 @@ export function BookingModal({
   useEffect(() => {
     if (selection.type === 'villa') {
       setSelectedVillaId(selection.item.id);
+    } else if (!selectedVillaId && villas[0]) {
+      setSelectedVillaId(villas[0].id);
     }
-  }, [selection, open]);
+  }, [selection, open, villas, selectedVillaId]);
 
   useEffect(() => {
     if (!open) return;
@@ -60,15 +68,16 @@ export function BookingModal({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [open, onClose]);
 
-  const activeVilla = VILLAS.find((v) => v.id === selectedVillaId) ?? VILLAS[0];
+  const activeVilla = villas.find((v) => v.id === selectedVillaId) ?? villas[0];
 
   const computeTotals = () => {
-    if (selection.type === 'villa') {
+    if (selection.type === 'villa' && activeVilla) {
       const rateIdr =
         rateTier === 'weekend' ? activeVilla.weekendPriceIdr : activeVilla.priceIdr;
       const rateUsd =
         rateTier === 'weekend' ? activeVilla.weekendPriceUsd : activeVilla.priceUsd;
       return {
+        itemType: 'villa',
         title: `${activeVilla.name[lang]} (${rateTier === 'weekend' ? 'Weekend' : 'Weekday'})`,
         unitIdr: rateIdr * nights,
         unitUsd: rateUsd * nights,
@@ -80,6 +89,7 @@ export function BookingModal({
     }
     if (selection.type === 'package') {
       return {
+        itemType: 'package',
         title: selection.item.name[lang],
         unitIdr: selection.item.priceIdr,
         unitUsd: selection.item.priceUsd,
@@ -89,6 +99,7 @@ export function BookingModal({
     if (selection.type === 'folderItem') {
       const qty = selection.item.bookingType === 'addon' ? 1 : nights;
       return {
+        itemType: selection.item.bookingType ?? 'addon',
         title: selection.item.title[lang],
         unitIdr: (selection.item.priceIdr ?? 0) * qty,
         unitUsd: (selection.item.priceUsd ?? 0) * qty,
@@ -98,10 +109,12 @@ export function BookingModal({
             : `${guests} tamu · Tanggal ${checkIn}`,
       };
     }
+    const slotItem = selection.type === 'hotspring' ? selection.item : null;
     return {
-      title: `${selection.item.label[lang]} (${selection.item.time})`,
-      unitIdr: 175000 * guests,
-      unitUsd: 12 * guests,
+      itemType: 'hotspring',
+      title: slotItem ? `${slotItem.label[lang]} (${slotItem.time})` : 'Thermal Day Pass',
+      unitIdr: cms.dayPassIdr * guests,
+      unitUsd: cms.dayPassUsd * guests,
       summaryLine:
         lang === 'en'
           ? `${guests} visitor(s) · Thermal Day Pass · ${checkIn}`
@@ -143,7 +156,7 @@ export function BookingModal({
             <div className="px-6 py-4 border-b border-slate-200/80 flex items-center justify-between gap-4 bg-white/60">
               <div className="flex items-center gap-3 min-w-0">
                 <img
-                  src="/assets/lavaruna-logo-round.png"
+                  src={cms.logoUrl}
                   alt="La Varuna"
                   className="h-8 w-8 rounded-full object-cover bg-white ring-1 ring-slate-200 shrink-0"
                 />
@@ -189,7 +202,7 @@ export function BookingModal({
                       onChange={(e) => setSelectedVillaId(e.target.value)}
                       className="w-full h-10 px-3 rounded-xl bg-[#F4F5F7] border border-slate-200 text-sm text-slate-900 cursor-pointer"
                     >
-                      {VILLAS.map((v) => (
+                      {villas.map((v) => (
                         <option key={v.id} value={v.id}>
                           {v.name[lang]}
                         </option>
@@ -321,9 +334,24 @@ export function BookingModal({
                   </span>
                 </div>
                 <a
-                  href={`https://wa.me/${RESORT_CONTACT.whatsappNumber}?text=${whatsappText}`}
+                  href={`https://wa.me/${cms.whatsappNumber}?text=${whatsappText}`}
                   target="_blank"
                   rel="noopener noreferrer"
+                  onClick={() =>
+                    onRecordBooking({
+                      guestName: guestName.trim() || 'Website Guest',
+                      guestPhone: guestContact.trim() || '-',
+                      itemType: totals.itemType,
+                      itemName: totals.title,
+                      rateTier,
+                      checkInDate: checkIn,
+                      nights: selection.type === 'hotspring' ? 1 : nights,
+                      guests,
+                      addonsSummary: totals.summaryLine,
+                      totalIdr: totals.unitIdr,
+                      notes: note,
+                    })
+                  }
                   className="h-11 px-5 rounded-xl bg-[#165DFC] hover:bg-[#1249D6] text-white text-sm font-semibold shadow-[0_8px_20px_rgba(22,93,252,0.3)] flex items-center gap-2 transition-colors whitespace-nowrap shrink-0"
                 >
                   <MessageCircle className="h-4 w-4" />
