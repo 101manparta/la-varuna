@@ -6,7 +6,7 @@ Website profil akomodasi, pemandian air panas alami, direktori daftar harga dala
 
 - **Frontend Glass UI & Booking WhatsApp**: Pemilihan tipe vila, paket menginap, sesi pemandian air panas, kalkulasi estimasi harga (`IDR` / `USD`), dan pencatatan pesanan otomatis ke database sebelum membuka WhatsApp.
 - **Galeri Review TikTok (`@lavaruna`)**: Menampilkan 10 konten review pilihan dengan filter kategori (`Room Tour`, `Hot Spring`, `Sunrise View`, `Honeymoon`, `Dining`) dan modal pratinjau/tautan langsung ke TikTok.
-- **Admin Portal (`/#admin` atau klik `Admin Portal` di footer)**:
+- **Admin Dashboard (`/admin`)**:
   - **Ringkasan & Grafik**: KPI omzet aktif, jumlah pesanan, rata-rata nilai booking, grafik batang pendapatan harian, dan komposisi kategori pesanan.
   - **Pesanan Masuk**: Daftar pesanan website/WhatsApp, pencarian, filter status (`pending`, `confirmed`, `checked_in`, `completed`, `cancelled`), balas WhatsApp 1-klik.
   - **Harga & Paket**: Edit tarif weekday/weekend vila, gambar, spesifikasi, serta tambah/ubah/hapus paket retreat.
@@ -45,7 +45,7 @@ Proyek ini kompatibel dengan environment:
    npm run dev
    ```
 
-5. Buka browser ke `http://localhost:3000` (atau `http://localhost:3000/#admin` untuk membuka Admin Portal).
+5. Buka browser ke `http://localhost:3000` (atau `http://localhost:3000/admin` untuk membuka Admin Dashboard secara terpisah).
 
 ## Daftar Perintah npm
 

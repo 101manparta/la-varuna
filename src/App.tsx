@@ -3,9 +3,8 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import { MotionConfig } from 'motion/react';
-import { AdminDashboard } from './components/AdminDashboard';
 import { BookingModal, BookingSelection } from './components/BookingModal';
 import {
   ConciergeLocationSection,
@@ -32,11 +31,14 @@ import {
   VillaItem,
 } from './data/resortData';
 
+const AdminDashboard = lazy(() =>
+  import('./components/AdminDashboard').then((m) => ({ default: m.AdminDashboard }))
+);
+
 function detectAdminRoute(): boolean {
   if (typeof window === 'undefined') return false;
-  const { pathname, hash, search } = window.location;
-  const params = new URLSearchParams(search);
-  return pathname === '/admin' || hash === '#admin' || params.get('admin') === '1';
+  const { pathname } = window.location;
+  return pathname === '/admin' || pathname === '/admin/';
 }
 
 export default function App() {
@@ -140,26 +142,14 @@ export default function App() {
 
   useEffect(() => {
     const syncRoute = () => setIsAdminView(detectAdminRoute());
-    window.addEventListener('hashchange', syncRoute);
     window.addEventListener('popstate', syncRoute);
     return () => {
-      window.removeEventListener('hashchange', syncRoute);
       window.removeEventListener('popstate', syncRoute);
     };
   }, []);
 
-  const enterAdmin = () => {
-    window.location.hash = '#admin';
-    setIsAdminView(true);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
-
   const exitAdmin = () => {
-    if (window.location.pathname === '/admin') {
-      window.history.pushState({}, '', '/');
-    } else {
-      window.location.hash = '#top';
-    }
+    window.history.pushState({}, '', '/');
     setIsAdminView(false);
     refreshPublicData();
   };
@@ -256,10 +246,18 @@ export default function App() {
 
   if (isAdminView) {
     return (
-      <AdminDashboard
-        onExitAdmin={exitAdmin}
-        onRefreshPublicData={refreshPublicData}
-      />
+      <Suspense
+        fallback={
+          <div className="min-h-screen bg-[#F4F5F7] flex items-center justify-center p-6 text-sm text-slate-600">
+            Memuat panel admin...
+          </div>
+        }
+      >
+        <AdminDashboard
+          onExitAdmin={exitAdmin}
+          onRefreshPublicData={refreshPublicData}
+        />
+      </Suspense>
     );
   }
 
@@ -386,13 +384,6 @@ export default function App() {
               >
                 Instagram
               </a>
-              <button
-                type="button"
-                onClick={enterAdmin}
-                className="hover:text-[#165DFC] transition-colors cursor-pointer"
-              >
-                Admin Portal
-              </button>
             </div>
 
             <div className="text-xs text-slate-500">
