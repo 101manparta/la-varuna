@@ -1,0 +1,6 @@
+{
+  "name": "La Varuna Kintamani",
+  "description": "Sanctuary villas, natural volcanic hot springs, and caldera dining overlooking Mount Batur & Lake Batur in Kintamani, Bali.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
